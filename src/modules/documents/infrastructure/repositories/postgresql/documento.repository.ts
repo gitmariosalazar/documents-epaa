@@ -92,7 +92,8 @@ export class PostgresDocumentoRepository implements IDocumentoRepository {
   }
 
   async associate(id: string, entityType: EntityRelationType, entityId: string | number): Promise<void> {
-    const relation = this.relationMap[entityType];
+    const key = (entityType ? String(entityType).toLowerCase().trim() : '') as EntityRelationType;
+    const relation = this.relationMap[key] || this.relationMap[entityType];
     if (!relation) throw new Error(`Tipo de relación '${entityType}' inválido.`);
 
     // Eliminar relaciones previas para evitar duplicidad de llave primaria (relación 1:1)
@@ -107,7 +108,8 @@ export class PostgresDocumentoRepository implements IDocumentoRepository {
   }
 
   async dissociate(id: string, entityType: EntityRelationType): Promise<void> {
-    const relation = this.relationMap[entityType];
+    const key = (entityType ? String(entityType).toLowerCase().trim() : '') as EntityRelationType;
+    const relation = this.relationMap[key] || this.relationMap[entityType];
     if (!relation) throw new Error(`Tipo de relación '${entityType}' inválido.`);
 
     const sql = `DELETE FROM ${relation.table} WHERE documento_id = ?`;
@@ -115,7 +117,8 @@ export class PostgresDocumentoRepository implements IDocumentoRepository {
   }
 
   async findByEntity(entityType: EntityRelationType, entityId: string | number): Promise<Documento[]> {
-    const relation = this.relationMap[entityType];
+    const key = (entityType ? String(entityType).toLowerCase().trim() : '') as EntityRelationType;
+    const relation = this.relationMap[key] || this.relationMap[entityType];
     if (!relation) return [];
 
     const sql = `

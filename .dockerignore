@@ -15,5 +15,6 @@ tmp
 *.tar
 *.gz
 *.zip
+*.tsbuildinfo
 .vscode
 .idea

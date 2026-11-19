@@ -1,4 +1,4 @@
-# Dependencies Stage - docker build -t qrcode-service .
+# Dependencies Stage - docker build -t documents-service .
 # This stage installs the dependencies for the application
 FROM node:24-alpine AS deps
 # Set working directory
@@ -11,7 +11,7 @@ COPY package-lock.json ./
 # Install dependencies without modifying package-lock.json
 RUN npm ci --legacy-peer-deps
 
-# Build Stage - docker build -t qrcode-service .
+# Build Stage - docker build -t documents-service .
 FROM node:24-alpine AS builder
 
 RUN apk add --no-cache curl

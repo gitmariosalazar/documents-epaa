@@ -87,7 +87,9 @@ export class DocumentsController {
     dto.rolesPermitidos = safeParseArray(body.rolesPermitidos);
     dto.metadatosExtras = safeParseObject(body.metadatosExtras);
     dto.uploadedBy = body.uploadedBy;
-    dto.entityType = body.entityType;
+    dto.entityType = body.entityType
+      ? (String(body.entityType).toLowerCase().trim() as any)
+      : undefined;
     dto.entityId = body.entityId;
 
     return this.createDocUseCase.execute(dto, file.buffer, file.mimetype);
