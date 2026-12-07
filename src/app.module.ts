@@ -16,11 +16,13 @@ const readingModules =
 
 @Module({
   imports: [
-    HomeModule, 
-    readingModules, 
+    HomeModule,
+    readingModules,
     DatabasePersistenceModule,
     ServeStaticModule.forRoot({
-      rootPath: path.join(process.cwd(), 'uploads'),
+      rootPath: path.isAbsolute(environments.FILE_STORAGE_PATH)
+        ? environments.FILE_STORAGE_PATH
+        : path.resolve(process.cwd(), environments.FILE_STORAGE_PATH),
       serveRoot: '/uploads',
     }),
   ],

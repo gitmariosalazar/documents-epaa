@@ -2,7 +2,6 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DocumentResponseDto } from '../../dtos/documento.dto';
 import { IDocumentoRepository } from '../../../domain/contracts/documento-repository.interface';
 import { ITipoDocumentoRepository } from '../../../domain/contracts/tipo-documento-repository.interface';
-import { IStorageProvider } from '../../../domain/contracts/storage-provider.interface';
 
 @Injectable()
 export class GetDocumentByIdUseCase {
@@ -11,8 +10,6 @@ export class GetDocumentByIdUseCase {
     private readonly documentoRepo: IDocumentoRepository,
     @Inject('TipoDocumentoRepository')
     private readonly tipoDocumentoRepo: ITipoDocumentoRepository,
-    @Inject('StorageProvider')
-    private readonly storageProvider: IStorageProvider,
   ) {}
 
   async execute(documentoId: string): Promise<DocumentResponseDto> {
@@ -25,12 +22,8 @@ export class GetDocumentByIdUseCase {
 
     const tipo = await this.tipoDocumentoRepo.findById(doc.tipo_documento_id);
 
-    // Generar URL de descarga segura válida por 15 minutos
-    const downloadUrl = await this.storageProvider.getDownloadUrl(
-      doc.storage_bucket,
-      doc.storage_path,
-      15,
-    );
+    // Ruta autenticada expuesta por client-gateway (evita exponer rutas estáticas sin JWT)
+    const downloadUrl = `/Documents/${doc.documento_id}/preview`;
 
     return {
       documento_id: doc.documento_id,

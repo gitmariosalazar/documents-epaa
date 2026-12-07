@@ -5,7 +5,6 @@ import {
   IDocumentoRepository,
 } from '../../../domain/contracts/documento-repository.interface';
 import { ITipoDocumentoRepository } from '../../../domain/contracts/tipo-documento-repository.interface';
-import { IStorageProvider } from '../../../domain/contracts/storage-provider.interface';
 
 @Injectable()
 export class GetDocumentsByEntityUseCase {
@@ -14,8 +13,6 @@ export class GetDocumentsByEntityUseCase {
     private readonly documentoRepo: IDocumentoRepository,
     @Inject('TipoDocumentoRepository')
     private readonly tipoDocumentoRepo: ITipoDocumentoRepository,
-    @Inject('StorageProvider')
-    private readonly storageProvider: IStorageProvider,
   ) {}
 
   async execute(
@@ -28,12 +25,8 @@ export class GetDocumentsByEntityUseCase {
     for (const doc of docs) {
       const tipo = await this.tipoDocumentoRepo.findById(doc.tipo_documento_id);
 
-      // Generar URL de descarga segura
-      const downloadUrl = await this.storageProvider.getDownloadUrl(
-        doc.storage_bucket,
-        doc.storage_path,
-        15,
-      );
+      // Ruta autenticada expuesta por client-gateway (evita exponer rutas estáticas sin JWT)
+      const downloadUrl = `/Documents/${doc.documento_id}/preview`;
 
       response.push({
         documento_id: doc.documento_id,

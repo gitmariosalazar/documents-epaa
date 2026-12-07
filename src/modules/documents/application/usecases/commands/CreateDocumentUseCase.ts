@@ -58,9 +58,20 @@ export class CreateDocumentUseCase {
     }
 
     // 4. Preparar Nombres de Almacenamiento
-    const nameDocument: string =
-      dto.nombreOriginal + '_' + dto.entityType + '_' + dto.entityId;
-    const uuidName = `${crypto.randomUUID()}.${fileExt}` + '_' + nameDocument;
+    const safeBaseName = dto.nombreOriginal
+      .replace(/\.[^/.]+$/, '') // quitar extensión original
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 60);
+
+    const entityParts = [dto.entityType, dto.entityId]
+      .filter((v): v is string => Boolean(v && String(v).trim()))
+      .map((v) => String(v).replace(/[^a-zA-Z0-9_-]/g, '_'));
+
+    const suffix = [safeBaseName, ...entityParts].filter(Boolean).join('_');
+    const uuidName = suffix
+      ? `${crypto.randomUUID()}_${suffix}.${fileExt}`
+      : `${crypto.randomUUID()}.${fileExt}`;
+
     const datePrefix = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
     const storagePath = `documents/${dto.codigoTipoDocumento}/${datePrefix}/${uuidName}`;
     const bucketName = 'sigepaa-documents';
